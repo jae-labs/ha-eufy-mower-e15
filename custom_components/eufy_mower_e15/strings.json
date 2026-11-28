@@ -1,0 +1,32 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Eufy Lawn Mower E15",
+        "description": "Sign in with your Eufy Clean account. Leave Device ID blank to auto-discover your E15 (T2880).",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "device_id": "Tuya Device ID (optional)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Eufy Lawn Mower E15",
+        "description": "Enter your updated Eufy Clean password for {email}.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to Eufy Clean / Tuya cloud.",
+      "invalid_auth": "Invalid email or password.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This Eufy Clean account is already configured.",
+      "no_e15_found": "No Eufy Lawn Mower E15 (T2880) was found on this account.",
+      "reauth_successful": "Re-authentication was successful."
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "domain": "eufy_mower_e15",
+  "name": "Eufy Lawn Mower E15",
+  "codeowners": ["@luiz1361"],
+  "config_flow": true,
+  "documentation": "https://github.com/jae-labs/ha-eufy-mower-e15",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/jae-labs/ha-eufy-mower-e15/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

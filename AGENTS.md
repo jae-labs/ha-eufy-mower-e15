@@ -1,0 +1,17 @@
+# AGENTS.md
+
+## Overview
+
+- Standalone Home Assistant custom integration (`eufy_mower_e15`) exclusively for the eufy Robot Lawn Mower E15 (`T2880` / Tuya product `bvxrcjxom787vnit`).
+- Direct Eufy Clean (`home-api.eufylife.com`) login + Tuya Cloud signed HTTPS polling (`tuya.m.device.dp.get` / `dp.publish`).
+
+## Commands
+
+- `uv run --with pytest --with cryptography --with aiohttp pytest -v` — run unit tests
+- `uv run --with ruff ruff check .` — lint
+
+## Constraints
+
+- Scope strictly to `T2880` / `bvxrcjxom787vnit`; ignore all other devices.
+- Pass `gid` as a URL query parameter on `tuya.m.my.group.device.list`, never inside `postData`.
+- Keep zero external pip dependencies beyond Home Assistant's bundled `aiohttp` and `cryptography`; keep `uv.lock` untracked.
