@@ -1,6 +1,6 @@
 [project]
 name = "ha-eufy-mower-e15"
-version = "1.0.3"
+version = "1.0.4"
 description = "Home Assistant custom integration for the Eufy Robot Lawn Mower E15 (T2880)."
 requires-python = ">=3.12"
 
