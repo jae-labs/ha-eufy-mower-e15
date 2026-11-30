@@ -1,7 +1,7 @@
 <p align="center">
-<a href="LICENSE"><img src="https://img.shields.io/github/license/jae-labs/ha-eufy-mower-e15" alt="License"></a>
-<a href="https://github.com/jae-labs/ha-eufy-mower-e15/releases"><img src="https://img.shields.io/github/v/release/jae-labs/ha-eufy-mower-e15" alt="Release"></a>
 <a href="https://github.com/jae-labs/ha-eufy-mower-e15/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/jae-labs/ha-eufy-mower-e15/ci.yml?branch=main&label=CI" alt="CI"></a>
+<a href="https://github.com/jae-labs/ha-eufy-mower-e15/releases"><img src="https://img.shields.io/github/v/release/jae-labs/ha-eufy-mower-e15" alt="Release"></a>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/jae-labs/ha-eufy-mower-e15" alt="License"></a>
 <a href="https://github.com/jae-labs/ha-eufy-mower-e15/issues"><img src="https://img.shields.io/github/issues/jae-labs/ha-eufy-mower-e15" alt="GitHub issues"></a>
 <a href="https://github.com/jae-labs/ha-eufy-mower-e15/stargazers"><img src="https://img.shields.io/github/stars/jae-labs/ha-eufy-mower-e15" alt="GitHub stars"></a>
 <a href="https://github.com/jae-labs/ha-eufy-mower-e15/network"><img src="https://img.shields.io/github/forks/jae-labs/ha-eufy-mower-e15" alt="GitHub forks"></a>
