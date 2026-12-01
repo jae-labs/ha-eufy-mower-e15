@@ -1,5 +1,7 @@
 {
   "name": "Eufy Lawn Mower E15",
   "render_readme": true,
-  "homeassistant": "2025.1.0"
+  "homeassistant": "2025.1.0",
+  "zip_release": true,
+  "filename": "eufy_mower_e15.zip"
 }
