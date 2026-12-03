@@ -7,11 +7,11 @@
 
 ## Commands
 
-- `uv run --with pytest --with cryptography --with aiohttp pytest -v` — run unit tests
-- `uv run --with ruff ruff check .` — lint
+- `uv run --locked --no-build pytest -v` — run unit tests
+- `uv run --locked --no-build ruff check .` — lint
 
 ## Constraints
 
 - Scope strictly to `T2880` / `bvxrcjxom787vnit`; ignore all other devices.
 - Pass `gid` as a URL query parameter on `tuya.m.my.group.device.list`, never inside `postData`.
-- Keep zero external pip dependencies beyond Home Assistant's bundled `aiohttp` and `cryptography`; keep `uv.lock` untracked.
+- Keep zero external pip dependencies beyond Home Assistant's bundled `aiohttp` and `cryptography`. Commit `uv.lock` whenever development dependencies change.
