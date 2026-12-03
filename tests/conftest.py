@@ -1,18 +1,22 @@
-"""Pytest configuration allowing API tests to run without full Home Assistant installed."""
+"""Run E15 tests against local Home Assistant test doubles, with no network access."""
 
 from __future__ import annotations
 
-import importlib.util
-import sys
-import types
-from pathlib import Path
+import socket
 
-if importlib.util.find_spec("homeassistant") is None:
-    root = Path(__file__).resolve().parent.parent
-    cc_pkg = types.ModuleType("custom_components")
-    cc_pkg.__path__ = [str(root / "custom_components")]
-    sys.modules.setdefault("custom_components", cc_pkg)
+import pytest
+from ha_stubs import install
 
-    e15_pkg = types.ModuleType("custom_components.eufy_mower_e15")
-    e15_pkg.__path__ = [str(root / "custom_components" / "eufy_mower_e15")]
-    sys.modules.setdefault("custom_components.eufy_mower_e15", e15_pkg)
+install()
+
+
+@pytest.fixture(autouse=True)
+def block_network(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Fail closed if a test accidentally tries to reach a real network service."""
+    def blocked(*args, **kwargs):
+        pytest.fail("Network calls must be mocked in E15 tests")
+
+    monkeypatch.setattr(socket, "getaddrinfo", blocked)
+    monkeypatch.setattr(socket.socket, "connect", blocked)
+    monkeypatch.setattr(socket.socket, "connect_ex", blocked)
+    monkeypatch.setattr(socket.socket, "sendto", blocked)
