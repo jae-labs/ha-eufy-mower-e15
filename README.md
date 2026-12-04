@@ -19,8 +19,8 @@ Polls the Eufy Clean / Tuya Cloud HTTPS API directly (`tuya.m.device.dp.get` / `
 
 ## Stack
 
-- Python 3.12+ (Home Assistant `2025.1.0+`)
-- `aiohttp` and `cryptography` (bundled with Home Assistant, zero extra pip requirements)
+- Python, Home Assistant
+- `aiohttp` and `cryptography`
 - Eufy Clean (`home-api.eufylife.com`) + Tuya Cloud signed HTTPS API
 - Pytest and Ruff
 
@@ -34,6 +34,8 @@ Polls the Eufy Clean / Tuya Cloud HTTPS API directly (`tuya.m.device.dp.get` / `
 
 ## Quick Start
 
+Home Assistant compatibility is declared in [`hacs.json`](hacs.json).
+
 ### Home Assistant (HACS / Marketplace)
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jae-labs&repository=ha-eufy-mower-e15&category=integration)
@@ -44,7 +46,8 @@ Polls the Eufy Clean / Tuya Cloud HTTPS API directly (`tuya.m.device.dp.get` / `
 
 ### Local Development
 
-Requires Python `>=3.12` and [`uv`](https://docs.astral.sh/uv/). CI and release use the same committed `uv.lock`.
+Python requirements are in [`pyproject.toml`](pyproject.toml) and the development version is in
+[`.python-version`](.python-version). Use [`uv`](https://docs.astral.sh/uv/) with [`uv.lock`](uv.lock).
 
 1. Run the test suite.
 
