@@ -17,35 +17,25 @@ from custom_components.eufy_mower_e15.api.client import (
 from custom_components.eufy_mower_e15.const import TUYA_PRODUCT_ID_E15
 
 
-def test_compute_tuya_sign_deterministic() -> None:
-    query = {
-        "a": "tuya.m.device.dp.get",
-        "v": "1.0",
-        "time": "1700000000",
-        "requestId": "req-1",
-        "clientId": "fixture-client-id",
-        "deviceId": "fixture-device-id",
-        "appVersion": "2.4.0",
-        "lang": "en",
-        "os": "Android",
-        "ttid": "android",
-        "et": "0.0.1",
-        "sid": "sid-1",
-        "platform": "ignored_by_signer",
-    }
-    sig1 = compute_tuya_sign(query, '{"devId":"d1"}')
-    sig2 = compute_tuya_sign({**query, "platform": "different"}, '{"devId":"d1"}')
-    assert sig1 == sig2
-    assert len(sig1) == 64
+def test_compute_tuya_sign_matches_reference_vector(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("custom_components.eufy_mower_e15.api.client._SIGNING_KEY", b"fixture-signing-key")
+    query = {"v": "1.0", "deviceId": "fixture-device", "a": "fixture.method"}
+    body = '{"devId":"fixture-device"}'
+    # OpenSSL MD5 and HMAC-SHA256 with a reference canonical string.
+    expected = "0105d2323eb206b3ebecad521e68cc17e67f16507c9437a9f0a38c67b797688f"
+    assert compute_tuya_sign(query, body) == expected
+    assert compute_tuya_sign({**query, "platform": "ignored"}, body) == expected
 
 
-def test_encrypt_clean_uid_password_rsa() -> None:
-    # Small RSA modulus (p=61, q=53 -> n=3233, e=17) just to verify modular exp & padding
-    # Use a 256-bit modulus in practice; here check a large modulus so md5 fits < n
+def test_encrypt_clean_uid_password_matches_reference_vector(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("custom_components.eufy_mower_e15.api.client._PASSWORD_KEY", bytes(range(16)))
+    monkeypatch.setattr("custom_components.eufy_mower_e15.api.client._PASSWORD_IV", bytes(range(16, 32)))
+    # OpenSSL AES-CBC and MD5, followed by modular exponentiation with a synthetic modulus.
     modulus = str((1 << 260) - 5)
-    enc = encrypt_clean_uid_password("eh-123456", modulus, "65537")
-    assert len(enc) % 2 == 0
-    assert int(enc, 16) > 0
+    assert (
+        encrypt_clean_uid_password("eh-fixture", modulus, "65537")
+        == "0801fb498b9213df427430eecb41f936c7f5c2d617d3e56264fb8f27661b93b7e9"
+    )
 
 
 def test_parse_tuya_dps_and_apply_e15_state() -> None:
