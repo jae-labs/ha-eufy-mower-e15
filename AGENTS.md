@@ -17,7 +17,8 @@
 - Pass `gid` as a URL query parameter on `tuya.m.my.group.device.list`, never inside `postData`.
 - Keep zero external pip dependencies beyond Home Assistant's bundled `aiohttp` and `cryptography`. Commit `uv.lock` whenever development dependencies change.
 - All code changes must go through a pull request with passing CI checks; merge only after CI passes.
-- Every time code changes, scan and update affected docs, tests, and CI workflows in the same change.
+- Every time code changes, scan and update affected docs and CI workflows in the same change.
+- Keep tests aligned with behavior changes. Add tests for new behavior, update tests when behavior changes, and remove tests for deleted behavior while keeping coverage for behavior that remains. Use synthetic fixtures, assert observable outcomes, and run the relevant tests before submitting changes.
 
 ## Engineering Principles & Org Standards
 
