@@ -137,7 +137,7 @@ class E15State:
 
         for dp_id, attr in int_map.items():
             if dp_id in dps and not isinstance(dps[dp_id], bool):
-                with contextlib.suppress(TypeError, ValueError):
+                with contextlib.suppress(TypeError, ValueError, OverflowError):
                     setattr(self, attr, int(dps[dp_id]))
 
         for dp_id, attr in bool_map.items():
