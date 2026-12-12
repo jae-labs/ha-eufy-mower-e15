@@ -25,6 +25,10 @@ def test_compute_tuya_sign_matches_reference_vector(monkeypatch: pytest.MonkeyPa
     expected = "0105d2323eb206b3ebecad521e68cc17e67f16507c9437a9f0a38c67b797688f"
     assert compute_tuya_sign(query, body) == expected
     assert compute_tuya_sign({**query, "platform": "ignored"}, body) == expected
+    # An authenticated request must bind the session ID into its signature.
+    assert compute_tuya_sign({**query, "sid": "fixture-session"}, body) == (
+        "3e68e05134cafdacca2d461701935e3d70b2f7ae9e327e3434664dc6edd62fdd"
+    )
 
 
 def test_encrypt_clean_uid_password_matches_reference_vector(monkeypatch: pytest.MonkeyPatch) -> None:
