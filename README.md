@@ -25,6 +25,7 @@ Polls the Eufy Clean / Tuya Cloud HTTPS API directly (`tuya.m.device.dp.get` / `
 ## Entities
 
 Malformed readings are ignored without discarding the other sensor readings in the same report.
+Battery and Map save progress readings outside 0–100% leave the previous reading unchanged.
 
 | Platform | Entities |
 | --- | --- |

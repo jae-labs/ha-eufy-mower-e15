@@ -136,9 +136,16 @@ class E15State:
         }
 
         for dp_id, attr in int_map.items():
-            if dp_id in dps and not isinstance(dps[dp_id], bool):
-                with contextlib.suppress(TypeError, ValueError, OverflowError):
-                    setattr(self, attr, int(dps[dp_id]))
+            raw_value = dps.get(dp_id)
+            if raw_value is None or isinstance(raw_value, bool):
+                continue
+            with contextlib.suppress(TypeError, ValueError, OverflowError):
+                reading = int(raw_value)
+                if dp_id in (DP_BATTERY, DP_SAVE_MAP_PROGRESS):
+                    percent = raw_value if isinstance(raw_value, float) else reading
+                    if not 0 <= percent <= 100:
+                        continue
+                setattr(self, attr, reading)
 
         for dp_id, attr in bool_map.items():
             if dp_id in dps:
