@@ -349,3 +349,19 @@ def test_bad_battery_report_cannot_discard_valid_cut_height(nonfinite: float) ->
 
     assert state.battery == 72
     assert state.cut_height == 52
+
+
+@pytest.mark.parametrize("unusable", ["unknown", "", 2])
+def test_unusable_setting_report_does_not_replace_a_known_boolean(unusable: str | int) -> None:
+    state = E15State("mower", "Garden", battery=72, rain_auto_return=True)
+    state.apply_dps(
+        protocol.parse_tuya_dps({
+            str(protocol.DP_RAIN_AUTO_RETURN): unusable,
+            str(protocol.DP_BATTERY): 70,
+        })
+    )
+    assert state.rain_auto_return is True
+    assert state.battery == 70
+
+    state.apply_dps({protocol.DP_RAIN_AUTO_RETURN: "FALSE"})
+    assert state.rain_auto_return is False

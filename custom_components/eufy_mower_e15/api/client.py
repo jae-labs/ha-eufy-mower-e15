@@ -146,7 +146,9 @@ class E15State:
                 if isinstance(val, bool):
                     setattr(self, attr, val)
                 elif isinstance(val, (int, str)):
-                    setattr(self, attr, str(val).lower() in ("1", "true"))
+                    normalized = str(val).lower()
+                    if normalized in ("0", "1", "false", "true"):
+                        setattr(self, attr, normalized in ("1", "true"))
 
         if DP_NETWORK in dps:
             net = str(dps[DP_NETWORK])
