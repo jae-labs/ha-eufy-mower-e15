@@ -332,3 +332,37 @@ def test_entity_platforms_expose_state_availability_and_commands(coordinator_wit
     assert battery.device_info["name"] == "Eufy Lawn Mower E15"
     assert battery.device_info["sw_version"] is None
     assert all(not collect(platform) for platform in (sensor, binary_sensor, button))
+
+
+def test_partial_entity_readings_distinguish_unknown_from_zero_and_off(coordinator_with_client) -> None:
+    obj, _ = coordinator_with_client
+    dev_id = "mower-1"
+    battery = sensor.EufyE15Sensor(
+        obj, dev_id, next(desc for desc in sensor.SENSORS if desc.key == "battery")
+    )
+    rain_return = binary_sensor.EufyE15BinarySensor(
+        obj, dev_id, next(desc for desc in binary_sensor.BINARY_SENSORS if desc.key == "rain_auto_return")
+    )
+
+    obj.data = {dev_id: E15State(dev_id, "Garden", cut_height=45)}
+    assert battery.available
+    assert rain_return.available
+    assert battery.native_value is None
+    assert rain_return.is_on is None
+
+    obj.data = {dev_id: E15State(dev_id, "Garden", battery=0, rain_auto_return=False)}
+    assert battery.available
+    assert rain_return.available
+    assert battery.native_value == 0
+    assert rain_return.is_on is False
+
+    obj.last_update_success = False
+    assert not battery.available
+    assert not rain_return.available
+
+    obj.data = {dev_id: E15State(dev_id, "Garden", battery=46, rain_auto_return=True)}
+    obj.last_update_success = True
+    assert battery.available
+    assert rain_return.available
+    assert battery.native_value == 46
+    assert rain_return.is_on is True
