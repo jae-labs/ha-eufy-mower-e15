@@ -338,3 +338,14 @@ def test_mower_commands_send_documented_dp_payloads(offline_client, monkeypatch,
         "devId": "fixture-mower", "gwId": "fixture-mower", "uid": "eh-fixture",
         "dps": expected_dps,
     })
+
+
+@pytest.mark.parametrize("nonfinite", [float("inf"), float("-inf")])
+def test_bad_battery_report_cannot_discard_valid_cut_height(nonfinite: float) -> None:
+    state = E15State("mower", "Garden", battery=72, cut_height=45)
+    dps = protocol.parse_tuya_dps({"8": nonfinite, "110": 52})
+
+    state.apply_dps(dps)
+
+    assert state.battery == 72
+    assert state.cut_height == 52
