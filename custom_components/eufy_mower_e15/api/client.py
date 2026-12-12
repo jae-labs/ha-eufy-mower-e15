@@ -141,10 +141,11 @@ class E15State:
                 continue
             with contextlib.suppress(TypeError, ValueError, OverflowError):
                 reading = int(raw_value)
-                if dp_id in (DP_BATTERY, DP_SAVE_MAP_PROGRESS):
-                    percent = raw_value if isinstance(raw_value, float) else reading
-                    if not 0 <= percent <= 100:
-                        continue
+                reported = raw_value if isinstance(raw_value, float) else reading
+                if dp_id in (DP_BATTERY, DP_SAVE_MAP_PROGRESS) and not 0 <= reported <= 100:
+                    continue
+                if dp_id in (DP_BLADE_USED_TIME, DP_STATION_USED_TIME) and reported < 0:
+                    continue
                 setattr(self, attr, reading)
 
         for dp_id, attr in bool_map.items():

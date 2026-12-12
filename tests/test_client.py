@@ -16,8 +16,11 @@ from custom_components.eufy_mower_e15.api.client import (
 )
 from custom_components.eufy_mower_e15.const import (
     DP_BATTERY,
+    DP_BLADE_USED_TIME,
     DP_MOW_HEIGHT,
     DP_SAVE_MAP_PROGRESS,
+    DP_STATION_USED_TIME,
+    DP_WORK_ANGLE,
     TUYA_PRODUCT_ID_E15,
 )
 
@@ -165,3 +168,19 @@ def test_invalid_percentages_keep_prior_readings_without_discarding_a_valid_sibl
     assert (state.battery, state.map_save_progress) == (0, 100)
     state.apply_dps({DP_BATTERY: "100", DP_SAVE_MAP_PROGRESS: 0})
     assert (state.battery, state.map_save_progress) == (100, 0)
+
+
+@pytest.mark.parametrize(("blade", "station"), [(-1, -0.5), (-0.5, "-1")])
+def test_negative_use_times_keep_prior_durations_but_preserve_signed_angles(blade, station) -> None:
+    state = E15State("mower-1", "Garden")
+    state.apply_dps({DP_BLADE_USED_TIME: 42, DP_STATION_USED_TIME: 16, DP_WORK_ANGLE: 4})
+
+    report = {str(DP_BLADE_USED_TIME): blade, str(DP_STATION_USED_TIME): station, str(DP_WORK_ANGLE): -12}
+    state.apply_dps(parse_tuya_dps(report))
+    assert state.work_angle == -12
+    assert (state.blade_used_time, state.station_used_time) == (42, 16)
+
+    state.apply_dps({DP_BLADE_USED_TIME: 0, DP_STATION_USED_TIME: 17})
+    assert (state.blade_used_time, state.station_used_time) == (0, 17)
+    state.apply_dps({DP_BLADE_USED_TIME: 1, DP_STATION_USED_TIME: "0"})
+    assert (state.blade_used_time, state.station_used_time) == (1, 0)

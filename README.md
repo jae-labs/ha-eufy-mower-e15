@@ -26,6 +26,7 @@ Polls the Eufy Clean / Tuya Cloud HTTPS API directly (`tuya.m.device.dp.get` / `
 
 Malformed readings are ignored without discarding the other sensor readings in the same report.
 Battery and Map save progress readings outside 0–100% leave the previous reading unchanged.
+Negative Blade used time and Station used time readings are ignored, but genuine zero-minute resets are accepted.
 
 | Platform | Entities |
 | --- | --- |
