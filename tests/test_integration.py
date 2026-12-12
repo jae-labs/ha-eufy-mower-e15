@@ -442,6 +442,13 @@ def test_registered_sensors_do_not_use_another_mowers_reading(coordinator_with_c
     front = sensors["mower-2_battery"]
     assert garden.available and garden.native_value == 32
     assert front.available and front.native_value == 78
+    assert {
+        entity.unique_id: (entity.device_info["identifiers"], entity.device_info["name"])
+        for entity in (garden, front)
+    } == {
+        "mower-1_battery": ({("eufy_mower_e15", "mower-1")}, "Garden"),
+        "mower-2_battery": ({("eufy_mower_e15", "mower-2")}, "Front"),
+    }
 
     obj.data = {"mower-2": E15State("mower-2", "Front", battery=61)}
 
