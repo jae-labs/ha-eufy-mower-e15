@@ -136,17 +136,9 @@ class E15State:
         }
 
         for dp_id, attr in int_map.items():
-            raw_value = dps.get(dp_id)
-            if raw_value is None or isinstance(raw_value, bool):
-                continue
-            with contextlib.suppress(TypeError, ValueError, OverflowError):
-                reading = int(raw_value)
-                reported = raw_value if isinstance(raw_value, float) else reading
-                if dp_id in (DP_BATTERY, DP_SAVE_MAP_PROGRESS) and not 0 <= reported <= 100:
-                    continue
-                if dp_id in (DP_BLADE_USED_TIME, DP_STATION_USED_TIME) and reported < 0:
-                    continue
-                setattr(self, attr, reading)
+            if dp_id in dps and not isinstance(dps[dp_id], bool):
+                with contextlib.suppress(TypeError, ValueError):
+                    setattr(self, attr, int(dps[dp_id]))
 
         for dp_id, attr in bool_map.items():
             if dp_id in dps:
@@ -154,9 +146,7 @@ class E15State:
                 if isinstance(val, bool):
                     setattr(self, attr, val)
                 elif isinstance(val, (int, str)):
-                    normalized = str(val).lower()
-                    if normalized in ("0", "1", "false", "true"):
-                        setattr(self, attr, normalized in ("1", "true"))
+                    setattr(self, attr, str(val).lower() in ("1", "true"))
 
         if DP_NETWORK in dps:
             net = str(dps[DP_NETWORK])
