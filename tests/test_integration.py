@@ -366,3 +366,39 @@ def test_partial_entity_readings_distinguish_unknown_from_zero_and_off(coordinat
     assert rain_return.available
     assert battery.native_value == 46
     assert rain_return.is_on is True
+
+
+def test_registered_sensors_publish_duration_totals_and_battery_measurement(
+    coordinator_with_client,
+) -> None:
+    obj, _ = coordinator_with_client
+    dev_id = "mower-1"
+    obj.data = {
+        dev_id: E15State(dev_id, "Garden", battery=37, blade_used_time=120, station_used_time=200)
+    }
+    entities = []
+    asyncio.run(sensor.async_setup_entry(sentinel.hass, SimpleNamespace(runtime_data=obj), entities.extend))
+
+    # Home Assistant uses the registered entity's description for units and statistics.
+    duration_total = (
+        sensor.SensorDeviceClass.DURATION,
+        sensor.UnitOfTime.MINUTES,
+        sensor.SensorStateClass.TOTAL_INCREASING,
+    )
+    expected = {
+        "mower-1_blade_used_time": (120, *duration_total),
+        "mower-1_station_used_time": (200, *duration_total),
+        "mower-1_battery": (
+            37, sensor.SensorDeviceClass.BATTERY, sensor.PERCENTAGE, sensor.SensorStateClass.MEASUREMENT,
+        ),
+    }
+    assert {
+        entity.unique_id: (
+            entity.native_value,
+            entity.entity_description.device_class,
+            entity.entity_description.native_unit_of_measurement,
+            entity.entity_description.state_class,
+        )
+        for entity in entities
+        if entity.unique_id in expected
+    } == expected
