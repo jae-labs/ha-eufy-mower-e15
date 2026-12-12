@@ -14,7 +14,12 @@ from custom_components.eufy_mower_e15.api.client import (
     encrypt_clean_uid_password,
     parse_tuya_dps,
 )
-from custom_components.eufy_mower_e15.const import TUYA_PRODUCT_ID_E15
+from custom_components.eufy_mower_e15.const import (
+    DP_BATTERY,
+    DP_MOW_HEIGHT,
+    DP_SAVE_MAP_PROGRESS,
+    TUYA_PRODUCT_ID_E15,
+)
 
 
 def test_compute_tuya_sign_matches_reference_vector(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -142,3 +147,21 @@ def test_discover_and_send_command() -> None:
 
     with pytest.raises(EufyCleanError):
         asyncio.run(client.send_command("e15-dev-id", "unknown"))
+
+
+@pytest.mark.parametrize(("battery", "progress"), [(-1, 101), (101, -1), (-0.5, 100.5)])
+def test_invalid_percentages_keep_prior_readings_without_discarding_a_valid_sibling(
+    battery, progress
+) -> None:
+    state = E15State("mower-1", "Garden")
+    state.apply_dps({DP_BATTERY: 72, DP_SAVE_MAP_PROGRESS: 45, DP_MOW_HEIGHT: 50})
+
+    report = {str(DP_BATTERY): battery, str(DP_SAVE_MAP_PROGRESS): progress, str(DP_MOW_HEIGHT): 51}
+    state.apply_dps(parse_tuya_dps(report))
+    assert state.cut_height == 51
+    assert (state.battery, state.map_save_progress) == (72, 45)
+
+    state.apply_dps({DP_BATTERY: 0, DP_SAVE_MAP_PROGRESS: "100"})
+    assert (state.battery, state.map_save_progress) == (0, 100)
+    state.apply_dps({DP_BATTERY: "100", DP_SAVE_MAP_PROGRESS: 0})
+    assert (state.battery, state.map_save_progress) == (100, 0)
