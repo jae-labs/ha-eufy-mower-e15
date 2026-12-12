@@ -379,13 +379,16 @@ def test_partial_entity_readings_distinguish_unknown_from_zero_and_off(coordinat
     assert rain_return.is_on is True
 
 
-def test_registered_sensors_publish_duration_totals_and_battery_measurement(
+def test_registered_sensors_publish_units_and_statistics(
     coordinator_with_client,
 ) -> None:
     obj, _ = coordinator_with_client
     dev_id = "mower-1"
     obj.data = {
-        dev_id: E15State(dev_id, "Garden", battery=37, blade_used_time=120, station_used_time=200)
+        dev_id: E15State(
+            dev_id, "Garden", battery=37, blade_used_time=120, station_used_time=200,
+            cut_height=45, edge_distance=25, work_angle=-12,
+        )
     }
     entities = []
     asyncio.run(sensor.async_setup_entry(sentinel.hass, SimpleNamespace(runtime_data=obj), entities.extend))
@@ -413,6 +416,17 @@ def test_registered_sensors_publish_duration_totals_and_battery_measurement(
         for entity in entities
         if entity.unique_id in expected
     } == expected
+
+    geometry = {
+        "mower-1_cut_height": (45, "mm"),
+        "mower-1_edge_distance": (25, "mm"),
+        "mower-1_work_angle": (-12, "°"),
+    }
+    assert {
+        entity.unique_id: (entity.native_value, entity.entity_description.native_unit_of_measurement)
+        for entity in entities
+        if entity.unique_id in geometry
+    } == geometry
 
 
 def test_registered_sensors_do_not_use_another_mowers_reading(coordinator_with_client) -> None:
