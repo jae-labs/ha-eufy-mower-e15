@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from datetime import timedelta
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, call, sentinel
 
@@ -139,6 +141,14 @@ def test_user_setup_validates_manual_id_or_discovers_devices(
     flow._abort_if_unique_id_configured.assert_called_once_with()
 
 
+def _assert_bundled_english_feedback(category: str, key: str) -> None:
+    # Custom integrations ship the runtime translations separately from strings.json.
+    translations = Path(config_flow.__file__).with_name("translations") / "en.json"
+    config = json.loads(translations.read_text(encoding="utf-8"))["config"]
+    message = config[category].get(key)
+    assert isinstance(message, str) and message.strip(), f"Missing English config.{category}.{key}"
+
+
 def test_user_form_and_empty_discovery(flow_with_client) -> None:
     flow, client, create_client = flow_with_client
     first = asyncio.run(flow.async_step_user())
@@ -146,9 +156,9 @@ def test_user_form_and_empty_discovery(flow_with_client) -> None:
     assert set(first["data_schema"].schema) == {"email", "password", "device_id"}
     create_client.assert_not_called()
     client.discover_e15_devices.return_value = []
-    assert asyncio.run(flow.async_step_user({"email": EMAIL, "password": PASSWORD})) == {
-        "type": "abort", "reason": "no_e15_found",
-    }
+    result = asyncio.run(flow.async_step_user({"email": EMAIL, "password": PASSWORD}))
+    assert result == {"type": "abort", "reason": "no_e15_found"}
+    _assert_bundled_english_feedback("abort", result["reason"])
     flow.async_set_unique_id.assert_not_awaited()
 
 
@@ -170,6 +180,7 @@ def test_user_and_reauth_surface_the_right_failure(flow_with_client, error, expe
     retry = asyncio.run(flow.async_step_reauth_confirm({"password": PASSWORD}))
     assert retry["step_id"] == "reauth_confirm"
     assert retry["errors"] == {"base": expected}
+    _assert_bundled_english_feedback("error", retry["errors"]["base"])
     flow.async_update_reload_and_abort.assert_not_called()
 
 
