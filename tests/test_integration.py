@@ -402,3 +402,24 @@ def test_registered_sensors_publish_duration_totals_and_battery_measurement(
         for entity in entities
         if entity.unique_id in expected
     } == expected
+
+
+def test_registered_sensors_do_not_use_another_mowers_reading(coordinator_with_client) -> None:
+    obj, _ = coordinator_with_client
+    obj.data = {
+        "mower-1": E15State("mower-1", "Garden", battery=32),
+        "mower-2": E15State("mower-2", "Front", battery=78),
+    }
+    entities = []
+    asyncio.run(sensor.async_setup_entry(sentinel.hass, SimpleNamespace(runtime_data=obj), entities.extend))
+    sensors = {entity.unique_id: entity for entity in entities}
+    garden = sensors["mower-1_battery"]
+    front = sensors["mower-2_battery"]
+    assert garden.available and garden.native_value == 32
+    assert front.available and front.native_value == 78
+
+    obj.data = {"mower-2": E15State("mower-2", "Front", battery=61)}
+
+    assert not garden.available
+    assert garden.native_value is None
+    assert front.available and front.native_value == 61
