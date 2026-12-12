@@ -24,10 +24,6 @@ Polls the Eufy Clean / Tuya Cloud HTTPS API directly (`tuya.m.device.dp.get` / `
 
 ## Entities
 
-Malformed readings are ignored without discarding the other sensor readings in the same report.
-Battery and Map save progress readings outside 0–100% leave the previous reading unchanged.
-Negative Blade used time and Station used time readings are ignored, but genuine zero-minute resets are accepted.
-
 | Platform | Entities |
 | --- | --- |
 | `sensor` | Battery (`DP 8`), Cut height (`DP 110`), Wi-Fi signal (`DP 109`), Network (`DP 134`), Speaker volume (`DP 26`), Blade used time (`DP 126`), Station used time (`DP 125`), Work angle (`DP 131`), Edge distance (`DP 139`), Map save progress (`DP 118`) |

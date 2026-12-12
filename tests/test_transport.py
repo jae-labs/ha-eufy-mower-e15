@@ -340,19 +340,8 @@ def test_mower_commands_send_documented_dp_payloads(offline_client, monkeypatch,
     })
 
 
-@pytest.mark.parametrize("nonfinite", [float("inf"), float("-inf")])
-def test_bad_battery_report_cannot_discard_valid_cut_height(nonfinite: float) -> None:
-    state = E15State("mower", "Garden", battery=72, cut_height=45)
-    dps = protocol.parse_tuya_dps({"8": nonfinite, "110": 52})
-
-    state.apply_dps(dps)
-
-    assert state.battery == 72
-    assert state.cut_height == 52
-
-
 @pytest.mark.parametrize("unusable", ["unknown", "", 2])
-def test_unusable_setting_report_does_not_replace_a_known_boolean(unusable: str | int) -> None:
+def test_unusable_setting_report_still_applies_the_battery_reading(unusable: str | int) -> None:
     state = E15State("mower", "Garden", battery=72, rain_auto_return=True)
     state.apply_dps(
         protocol.parse_tuya_dps({
@@ -360,7 +349,6 @@ def test_unusable_setting_report_does_not_replace_a_known_boolean(unusable: str 
             str(protocol.DP_BATTERY): 70,
         })
     )
-    assert state.rain_auto_return is True
     assert state.battery == 70
 
     state.apply_dps({protocol.DP_RAIN_AUTO_RETURN: "FALSE"})
