@@ -241,6 +241,30 @@ def test_coordinator_discovers_once_and_preserves_partial_state(coordinator_with
     assert client.fetch_dps.await_args_list == [call("mower-1")] * 3
 
 
+def test_coordinator_keeps_partial_updates_separate_for_two_mowers(coordinator_with_client) -> None:
+    obj, client = coordinator_with_client
+    client.discover_e15_devices.return_value = [
+        E15DeviceInfo("mower-1", "Front"), E15DeviceInfo("mower-2", "Back"),
+    ]
+    responses = {"mower-1": {8: 60, 110: 52}, "mower-2": {8: 80, 110: 40}}
+
+    async def fetch(dev_id):
+        return responses[dev_id]
+
+    client.fetch_dps.side_effect = fetch
+    first = asyncio.run(obj._async_update_data())
+    assert set(first) == {"mower-1", "mower-2"}
+    assert (first["mower-1"].battery, first["mower-1"].cut_height) == (60, 52)
+    assert (first["mower-2"].battery, first["mower-2"].cut_height) == (80, 40)
+    obj.data = first
+    responses = {"mower-1": {8: 20}, "mower-2": {}}
+    second = asyncio.run(obj._async_update_data())
+    assert set(second) == {"mower-1", "mower-2"}
+    assert (second["mower-1"].battery, second["mower-1"].cut_height) == (20, 52)
+    assert (second["mower-2"].battery, second["mower-2"].cut_height) == (80, 40)
+    assert client.fetch_dps.await_args_list == [call("mower-1"), call("mower-2")] * 2
+
+
 def test_coordinator_uses_configured_device_without_discovery(coordinator_with_client) -> None:
     _, client = coordinator_with_client
     obj = EufyE15Coordinator(sentinel.hass, sentinel.entry, client, configured_dev_id="manual")
