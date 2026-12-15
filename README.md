@@ -17,10 +17,9 @@ Polls the Eufy Clean / Tuya Cloud HTTPS API directly (`tuya.m.device.dp.get` / `
 
 ## Stack
 
-- Python, Home Assistant
-- `aiohttp` and `cryptography`
-- Eufy Clean (`home-api.eufylife.com`) + Tuya Cloud signed HTTPS API
-- Pytest and Ruff
+- **Platform:** Python, Home Assistant
+- **Libraries:** `aiohttp`, `cryptography`
+- **Protocol & API:** Eufy Clean (`home-api.eufylife.com`), Tuya Cloud signed HTTPS API
 
 ## Entities
 
